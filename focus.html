@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Mode - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <div style="position: fixed; top: 1rem; left: 1rem; z-index: 1000;">
+        <a href="dashboard.html" class="btn-secondary" style="text-decoration: none;">← Back to Dashboard</a>
+    </div>
+    <div class="focus-container">
+        <div class="focus-timer" id="focusTimer">25:00</div>
+        <div class="focus-task" id="focusTask">No task selected</div>
+        <div class="focus-controls">
+            <button class="btn-primary" onclick="startFocus()">Start</button>
+            <button class="btn-secondary" onclick="pauseFocus()">Pause</button>
+            <button class="btn-secondary" onclick="resetFocus()">Reset</button>
+        </div>
+        <div style="margin-top: 2rem;">
+            <select id="focusTaskSelect" style="padding: 0.75rem; border-radius: 12px; background: var(--bg-white);">
+                <option value="">Select a task...</option>
+            </select>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let focusInterval = null;
+        let focusTimeLeft = 25 * 60;
+        let isFocusRunning = false;
+        
+        function loadTasks() {
+            const tasks = Storage.get('tasks') || [];
+            const select = document.getElementById('focusTaskSelect');
+            select.innerHTML = '<option value="">Select a task...</option>' + 
+                tasks.filter(t => !t.completed).map(t => 
+                    `<option value="${t.id}">${t.title}</option>`
+                ).join('');
+            
+            select.addEventListener('change', (e) => {
+                const task = tasks.find(t => t.id === e.target.value);
+                if (task) document.getElementById('focusTask').textContent = task.title;
+            });
+        }
+        
+        function startFocus() {
+            if (isFocusRunning) return;
+            isFocusRunning = true;
+            focusInterval = setInterval(() => {
+                focusTimeLeft--;
+                updateFocusDisplay();
+                if (focusTimeLeft <= 0) {
+                    clearInterval(focusInterval);
+                    alert('Focus session complete! 🎉');
+                    resetFocus();
+                }
+            }, 1000);
+        }
+        
+        function pauseFocus() {
+            isFocusRunning = false;
+            if (focusInterval) {
+                clearInterval(focusInterval);
+                focusInterval = null;
+            }
+        }
+        
+        function resetFocus() {
+            pauseFocus();
+            focusTimeLeft = 25 * 60;
+            updateFocusDisplay();
+        }
+        
+        function updateFocusDisplay() {
+            const minutes = Math.floor(focusTimeLeft / 60);
+            const seconds = focusTimeLeft % 60;
+            document.getElementById('focusTimer').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+        
+        loadTasks();
+        updateFocusDisplay();
+    </script>
+</body>
+</html>
+

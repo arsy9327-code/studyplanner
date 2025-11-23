@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Themes - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Themes</h1>
+        </header>
+
+        <div class="settings-container">
+            <div class="settings-section">
+                <h2>Theme Presets</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div class="dashboard-card" onclick="applyTheme('light')" style="cursor: pointer;">
+                        <h3>Light</h3>
+                        <div style="width: 100%; height: 100px; background: #f8fafc; border-radius: 12px; margin-top: 1rem;"></div>
+                    </div>
+                    <div class="dashboard-card" onclick="applyTheme('dark')" style="cursor: pointer;">
+                        <h3>Dark</h3>
+                        <div style="width: 100%; height: 100px; background: #0f172a; border-radius: 12px; margin-top: 1rem;"></div>
+                    </div>
+                    <div class="dashboard-card" onclick="applyTheme('neon')" style="cursor: pointer;">
+                        <h3>Neon</h3>
+                        <div style="width: 100%; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; margin-top: 1rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>Custom Colors</h2>
+                <div class="form-group">
+                    <label>Primary Color</label>
+                    <input type="color" id="primaryColor" value="#3b82f6">
+                </div>
+                <div class="form-group">
+                    <label>Accent Color</label>
+                    <input type="color" id="accentColor" value="#00d4ff">
+                </div>
+                <button class="btn-primary" onclick="applyCustomTheme()">Apply Custom Theme</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function applyTheme(theme) {
+            const settings = Storage.get('settings') || {};
+            settings.theme = theme;
+            Storage.set('settings', settings);
+            
+            document.body.className = theme + '-mode';
+            alert('Theme applied!');
+        }
+        
+        function applyCustomTheme() {
+            const primary = document.getElementById('primaryColor').value;
+            const accent = document.getElementById('accentColor').value;
+            document.documentElement.style.setProperty('--primary-blue', primary);
+            document.documentElement.style.setProperty('--neon-blue', accent);
+            alert('Custom theme applied!');
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link active"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="calendar-header">
+                <button class="calendar-nav" id="prevMonth">‹</button>
+                <h1 id="calendarMonth">January 2024</h1>
+                <button class="calendar-nav" id="nextMonth">›</button>
+            </div>
+            <button class="btn-primary" id="generateScheduleBtn">
+                <span>✨</span> Generate Schedule
+            </button>
+        </header>
+
+        <div class="calendar-container">
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Calendar will be dynamically generated -->
+            </div>
+        </div>
+
+        <div class="calendar-events" id="calendarEvents">
+            <h3>Upcoming Events</h3>
+            <div class="events-list" id="eventsList">
+                <!-- Events will be added here -->
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="scheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Smart Schedule Generator</h2>
+                <button class="close-modal" id="closeScheduleModal">&times;</button>
+            </div>
+            <div class="schedule-generator">
+                <div class="form-group">
+                    <label>Available Hours per Day</label>
+                    <input type="number" id="availableHours" value="4" min="1" max="12">
+                </div>
+                <div class="form-group">
+                    <label>Study Days</label>
+                    <div class="days-selector">
+                        <label class="day-checkbox"><input type="checkbox" value="0" checked> Mon</label>
+                        <label class="day-checkbox"><input type="checkbox" value="1" checked> Tue</label>
+                        <label class="day-checkbox"><input type="checkbox" value="2" checked> Wed</label>
+                        <label class="day-checkbox"><input type="checkbox" value="3" checked> Thu</label>
+                        <label class="day-checkbox"><input type="checkbox" value="4" checked> Fri</label>
+                        <label class="day-checkbox"><input type="checkbox" value="5" checked> Sat</label>
+                        <label class="day-checkbox"><input type="checkbox" value="6" checked> Sun</label>
+                    </div>
+                </div>
+                <button class="btn-primary" id="generateBtn">Generate Schedule</button>
+                <div class="generated-schedule" id="generatedSchedule"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

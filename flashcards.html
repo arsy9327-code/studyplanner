@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Flashcards</h1>
+            <button class="btn-primary" onclick="openFlashcardModal()">+ Add Flashcard</button>
+        </header>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="currentFlashcard" onclick="flipCard()">
+                <div class="flashcard-front">
+                    <div class="flashcard-text" id="cardFront">Click "Add Flashcard" to create your first card</div>
+                </div>
+                <div class="flashcard-back">
+                    <div class="flashcard-text" id="cardBack"></div>
+                </div>
+            </div>
+            <div class="flashcard-controls">
+                <button class="btn-secondary" onclick="prevCard()">← Previous</button>
+                <button class="btn-primary" onclick="flipCard()">Flip</button>
+                <button class="btn-secondary" onclick="nextCard()">Next →</button>
+            </div>
+            <div style="text-align: center; margin-top: 1rem; color: var(--text-light);">
+                <span id="cardCounter">0 / 0</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="flashcardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Flashcard</h2>
+                <button class="close-modal" onclick="closeFlashcardModal()">&times;</button>
+            </div>
+            <form id="flashcardForm" onsubmit="saveFlashcard(event)">
+                <div class="form-group">
+                    <label>Front (Question)</label>
+                    <textarea id="cardFrontInput" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Back (Answer)</label>
+                    <textarea id="cardBackInput" rows="3" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeFlashcardModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentCardIndex = 0;
+        let flashcards = Storage.get('flashcards') || [];
+        
+        function loadFlashcards() {
+            if (flashcards.length === 0) {
+                document.getElementById('cardFront').textContent = 'Click "Add Flashcard" to create your first card';
+                document.getElementById('cardBack').textContent = '';
+                document.getElementById('cardCounter').textContent = '0 / 0';
+                return;
+            }
+            
+            showCard(0);
+        }
+        
+        function showCard(index) {
+            if (flashcards.length === 0) return;
+            currentCardIndex = index;
+            const card = flashcards[index];
+            document.getElementById('cardFront').textContent = card.front;
+            document.getElementById('cardBack').textContent = card.back;
+            document.getElementById('currentFlashcard').classList.remove('flipped');
+            document.getElementById('cardCounter').textContent = `${index + 1} / ${flashcards.length}`;
+        }
+        
+        function flipCard() {
+            document.getElementById('currentFlashcard').classList.toggle('flipped');
+        }
+        
+        function nextCard() {
+            if (flashcards.length === 0) return;
+            currentCardIndex = (currentCardIndex + 1) % flashcards.length;
+            showCard(currentCardIndex);
+        }
+        
+        function prevCard() {
+            if (flashcards.length === 0) return;
+            currentCardIndex = (currentCardIndex - 1 + flashcards.length) % flashcards.length;
+            showCard(currentCardIndex);
+        }
+        
+        function openFlashcardModal() {
+            document.getElementById('flashcardModal').classList.add('active');
+        }
+        
+        function closeFlashcardModal() {
+            document.getElementById('flashcardModal').classList.remove('active');
+            document.getElementById('flashcardForm').reset();
+        }
+        
+        function saveFlashcard(e) {
+            e.preventDefault();
+            const front = document.getElementById('cardFrontInput').value;
+            const back = document.getElementById('cardBackInput').value;
+            
+            flashcards.push({ front, back, id: Date.now().toString() });
+            Storage.set('flashcards', flashcards);
+            closeFlashcardModal();
+            loadFlashcards();
+        }
+        
+        loadFlashcards();
+    </script>
+</body>
+</html>
+

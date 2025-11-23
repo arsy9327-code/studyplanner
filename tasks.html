@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link active"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Task Planner</h1>
+            <button class="btn-primary" id="addTaskBtn">
+                <span>+</span> Add Task
+            </button>
+        </header>
+
+        <div class="filters-container">
+            <div class="filter-group">
+                <label>Filter by Date:</label>
+                <select id="filterDate">
+                    <option value="all">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Filter by Subject:</label>
+                <select id="filterSubject">
+                    <option value="all">All Subjects</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Filter by Priority:</label>
+                <select id="filterPriority">
+                    <option value="all">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="tasks-container">
+            <div class="tasks-list" id="tasksList">
+                <!-- Tasks will be dynamically added here -->
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Task</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" id="taskTitle" required placeholder="e.g., Complete Math Assignment">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="taskSubject">
+                        <option value="">No Subject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Deadline</label>
+                    <input type="datetime-local" id="taskDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="taskPriority" required>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="taskDescription" rows="4" placeholder="Add task details..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

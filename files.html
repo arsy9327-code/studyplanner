@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Files Manager</h1>
+            <button class="btn-primary" onclick="document.getElementById('fileInput').click()">+ Upload File</button>
+            <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.doc,.docx" style="display: none;">
+        </header>
+
+        <div class="subjects-grid" id="filesList">
+            <!-- Files will be added here -->
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function loadFiles() {
+            const files = Storage.get('files') || [];
+            const container = document.getElementById('filesList');
+            
+            if (files.length === 0) {
+                container.innerHTML = '<p class="empty-state">No files uploaded yet. Click "Upload File" to add files!</p>';
+                return;
+            }
+            
+            container.innerHTML = files.map(file => {
+                const icon = file.type === 'pdf' ? '📄' : file.type.startsWith('image') ? '🖼️' : '📎';
+                return `
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <div>
+                                <div class="subject-name">${icon} ${file.name}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-light);">${(file.size / 1024).toFixed(2)} KB</div>
+                            </div>
+                        </div>
+                        <div class="subject-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Uploaded</span>
+                                <span class="stat-value">${new Date(file.uploadedAt).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                        <div class="subject-actions">
+                            <button class="btn-icon" onclick="viewFile('${file.id}')" title="View">👁️</button>
+                            <button class="btn-icon" onclick="deleteFile('${file.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            const storedFiles = Storage.get('files') || [];
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    storedFiles.push({
+                        id: Date.now().toString() + Math.random(),
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        data: event.target.result,
+                        uploadedAt: new Date().toISOString()
+                    });
+                    Storage.set('files', storedFiles);
+                    loadFiles();
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+        
+        function viewFile(id) {
+            const files = Storage.get('files') || [];
+            const file = files.find(f => f.id === id);
+            if (file) {
+                const newWindow = window.open();
+                if (file.type === 'application/pdf' || file.type.startsWith('image')) {
+                    newWindow.document.write(`<iframe src="${file.data}" style="width: 100%; height: 100vh;"></iframe>`);
+                } else {
+                    newWindow.document.write(`<pre style="padding: 2rem; font-family: monospace;">${atob(file.data.split(',')[1])}</pre>`);
+                }
+            }
+        }
+        
+        function deleteFile(id) {
+            if (confirm('Are you sure you want to delete this file?')) {
+                const files = Storage.get('files') || [];
+                Storage.set('files', files.filter(f => f.id !== id));
+                loadFiles();
+            }
+        }
+        
+        loadFiles();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarms - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link active"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Alarms & Reminders</h1>
+            <button class="btn-primary" onclick="openAlarmModal()">+ Add Alarm</button>
+        </header>
+
+        <div class="subjects-grid" id="alarmsList">
+            <!-- Alarms will be added here -->
+        </div>
+    </main>
+
+    <div class="modal" id="alarmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Alarm</h2>
+                <button class="close-modal" onclick="closeAlarmModal()">&times;</button>
+            </div>
+            <form id="alarmForm" onsubmit="saveAlarm(event)">
+                <div class="form-group">
+                    <label>Alarm Name</label>
+                    <input type="text" id="alarmName" required placeholder="e.g., Study Session Reminder">
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="alarmTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Repeat</label>
+                    <select id="alarmRepeat">
+                        <option value="once">Once</option>
+                        <option value="daily" selected>Daily</option>
+                        <option value="weekdays">Weekdays</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sound</label>
+                    <select id="alarmSound" onchange="toggleCustomSound()">
+                        <option value="default">Default</option>
+                        <option value="gentle">Gentle</option>
+                        <option value="energetic">Energetic</option>
+                        <option value="classic">Classic</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="form-group" id="customSoundGroup" style="display: none;">
+                    <label>Upload Custom Sound</label>
+                    <input type="file" id="customSoundFile" accept="audio/*" onchange="uploadAlarmSound(event)">
+                    <button type="button" class="btn-secondary" onclick="previewAlarmSound()" style="margin-top: 0.5rem;">🔊 Preview</button>
+                </div>
+                <div class="form-group">
+                    <label>Link to Task (Optional)</label>
+                    <select id="alarmTask">
+                        <option value="">No Task</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAlarmModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <audio id="soundPreview" preload="auto"></audio>
+
+    <script src="script.js"></script>
+    <script>
+        function loadAlarms() {
+            const alarms = Storage.get('alarms') || [];
+            const container = document.getElementById('alarmsList');
+            
+            if (alarms.length === 0) {
+                container.innerHTML = '<p class="empty-state">No alarms set. Click "Add Alarm" to create one!</p>';
+                return;
+            }
+            
+            container.innerHTML = alarms.map(alarm => {
+                const isActive = alarm.active !== false;
+                const tasks = Storage.get('tasks') || [];
+                const linkedTask = alarm.taskId ? tasks.find(t => t.id === alarm.taskId) : null;
+                
+                return `
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <div>
+                                <div class="subject-name">⏰ ${alarm.name}</div>
+                                <div style="font-size: 0.9rem; color: var(--text-light);">
+                                    ${alarm.time} - ${alarm.repeat}
+                                    ${linkedTask ? `• Linked to: ${linkedTask.title}` : ''}
+                                </div>
+                            </div>
+                            <div class="toggle-switch ${isActive ? 'active' : ''}" onclick="toggleAlarm('${alarm.id}')" style="cursor: pointer;"></div>
+                        </div>
+                        <div class="subject-actions">
+                            <button class="btn-icon" onclick="testAlarmSound('${alarm.id}')" title="Test Sound">🔊</button>
+                            <button class="btn-icon" onclick="shareAlarm('${alarm.id}')" title="Share">🔗</button>
+                            <button class="btn-icon" onclick="deleteAlarm('${alarm.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function openAlarmModal() {
+            const tasks = Storage.get('tasks') || [];
+            const select = document.getElementById('alarmTask');
+            select.innerHTML = '<option value="">No Task</option>' + 
+                tasks.filter(t => !t.completed).map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+            document.getElementById('alarmModal').classList.add('active');
+        }
+        
+        function closeAlarmModal() {
+            document.getElementById('alarmModal').classList.remove('active');
+            document.getElementById('alarmForm').reset();
+            document.getElementById('customSoundGroup').style.display = 'none';
+        }
+        
+        function toggleCustomSound() {
+            const soundSelect = document.getElementById('alarmSound').value;
+            if (soundSelect === 'custom') {
+                document.getElementById('customSoundGroup').style.display = 'block';
+            } else {
+                document.getElementById('customSoundGroup').style.display = 'none';
+            }
+        }
+        
+        function uploadAlarmSound(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const soundSettings = Storage.get('soundSettings') || { customSounds: {} };
+                if (!soundSettings.customSounds) soundSettings.customSounds = {};
+                soundSettings.customSounds['alarm_custom'] = e.target.result;
+                Storage.set('soundSettings', soundSettings);
+                alert('Custom sound uploaded!');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function previewAlarmSound() {
+            const soundSelect = document.getElementById('alarmSound').value;
+            const soundSettings = Storage.get('soundSettings') || {};
+            const audio = document.getElementById('soundPreview');
+            
+            if (soundSelect === 'custom') {
+                const customSounds = soundSettings.customSounds || {};
+                if (customSounds['alarm_custom']) {
+                    audio.src = customSounds['alarm_custom'];
+                } else {
+                    alert('Please upload a custom sound first!');
+                    return;
+                }
+            } else {
+                if (typeof SoundManager !== 'undefined') {
+                    audio.src = SoundManager.getSound(soundSelect, 'alarm');
+                }
+            }
+            audio.play().catch(e => console.log('Preview failed:', e));
+        }
+        
+        function testAlarmSound(id) {
+            const alarms = Storage.get('alarms') || [];
+            const alarm = alarms.find(a => a.id === id);
+            if (alarm && typeof SoundManager !== 'undefined') {
+                SoundManager.play(alarm.sound || 'default', 'alarm');
+            }
+        }
+        
+        function saveAlarm(e) {
+            e.preventDefault();
+            const alarms = Storage.get('alarms') || [];
+            alarms.push({
+                id: Date.now().toString(),
+                name: document.getElementById('alarmName').value,
+                time: document.getElementById('alarmTime').value,
+                repeat: document.getElementById('alarmRepeat').value,
+                sound: document.getElementById('alarmSound').value,
+                taskId: document.getElementById('alarmTask').value || null,
+                active: true,
+                lastRung: false
+            });
+            Storage.set('alarms', alarms);
+            closeAlarmModal();
+            loadAlarms();
+        }
+        
+        function toggleAlarm(id) {
+            const alarms = Storage.get('alarms') || [];
+            const alarm = alarms.find(a => a.id === id);
+            if (alarm) {
+                alarm.active = !alarm.active;
+                Storage.set('alarms', alarms);
+                loadAlarms();
+            }
+        }
+        
+        function deleteAlarm(id) {
+            if (confirm('Are you sure you want to delete this alarm?')) {
+                const alarms = Storage.get('alarms') || [];
+                Storage.set('alarms', alarms.filter(a => a.id !== id));
+                loadAlarms();
+            }
+        }
+        
+        function shareAlarm(id) {
+            if (typeof generateShareLink === 'function') {
+                generateShareLink('alarm', id);
+            } else {
+                const shareUrl = `${window.location.origin}${window.location.pathname}?share=alarm_${id}`;
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    alert('Share link copied to clipboard!');
+                });
+            }
+        }
+        
+        // Request notification permission on load
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+        
+        loadAlarms();
+    </script>
+</body>
+</html>
+

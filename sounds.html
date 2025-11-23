@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Settings - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link active"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Sound Settings</h1>
+        </header>
+
+        <div class="settings-container">
+            <div class="settings-section">
+                <h2>Default Sounds</h2>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Task Deadline Reminder</strong>
+                        <span>Sound when task deadline is approaching</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <select id="taskDeadlineSound" onchange="saveSoundSettings()" style="padding: 0.5rem; border-radius: 8px;">
+                            <option value="default">Default</option>
+                            <option value="gentle">Gentle</option>
+                            <option value="energetic">Energetic</option>
+                            <option value="classic">Classic</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <button class="btn-secondary" onclick="playSound('taskDeadline')">🔊 Test</button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Alarm Sound</strong>
+                        <span>Default sound for alarms</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <select id="alarmDefaultSound" onchange="saveSoundSettings()" style="padding: 0.5rem; border-radius: 8px;">
+                            <option value="default">Default</option>
+                            <option value="gentle">Gentle</option>
+                            <option value="energetic">Energetic</option>
+                            <option value="classic">Classic</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <button class="btn-secondary" onclick="playSound('alarm')">🔊 Test</button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Task Completion</strong>
+                        <span>Sound when task is completed</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <select id="taskCompleteSound" onchange="saveSoundSettings()" style="padding: 0.5rem; border-radius: 8px;">
+                            <option value="default">Default</option>
+                            <option value="gentle">Gentle</option>
+                            <option value="energetic">Energetic</option>
+                            <option value="classic">Classic</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <button class="btn-secondary" onclick="playSound('taskComplete')">🔊 Test</button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Goal Achievement</strong>
+                        <span>Sound when goal is achieved</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <select id="goalAchieveSound" onchange="saveSoundSettings()" style="padding: 0.5rem; border-radius: 8px;">
+                            <option value="default">Default</option>
+                            <option value="gentle">Gentle</option>
+                            <option value="energetic">Energetic</option>
+                            <option value="classic">Classic</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <button class="btn-secondary" onclick="playSound('goalAchieve')">🔊 Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>Custom Sounds</h2>
+                <p style="color: var(--text-light); margin-bottom: 1rem;">Upload your own sound files (MP3, WAV, OGG)</p>
+                
+                <div class="form-group">
+                    <label>Upload Custom Sound</label>
+                    <input type="file" id="uploadSound" accept="audio/*" onchange="uploadCustomSound(event)">
+                    <div id="customSoundsList" style="margin-top: 1rem;">
+                        <!-- Custom sounds will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>Volume Settings</h2>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Notification Volume</strong>
+                        <span>Adjust sound volume for notifications</span>
+                    </div>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="range" id="soundVolume" min="0" max="100" value="50" onchange="updateVolume()" style="width: 200px;">
+                        <span id="volumeDisplay">50%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <audio id="soundPlayer" preload="auto"></audio>
+
+    <script src="script.js"></script>
+    <script>
+        function loadSoundSettings() {
+            const soundSettings = Storage.get('soundSettings') || {
+                taskDeadline: 'default',
+                alarm: 'default',
+                taskComplete: 'default',
+                goalAchieve: 'default',
+                volume: 50,
+                customSounds: {}
+            };
+            
+            document.getElementById('taskDeadlineSound').value = soundSettings.taskDeadline || 'default';
+            document.getElementById('alarmDefaultSound').value = soundSettings.alarm || 'default';
+            document.getElementById('taskCompleteSound').value = soundSettings.taskComplete || 'default';
+            document.getElementById('goalAchieveSound').value = soundSettings.goalAchieve || 'default';
+            document.getElementById('soundVolume').value = soundSettings.volume || 50;
+            document.getElementById('volumeDisplay').textContent = (soundSettings.volume || 50) + '%';
+            
+            loadCustomSounds();
+        }
+
+        function saveSoundSettings() {
+            const soundSettings = Storage.get('soundSettings') || {};
+            soundSettings.taskDeadline = document.getElementById('taskDeadlineSound').value;
+            soundSettings.alarm = document.getElementById('alarmDefaultSound').value;
+            soundSettings.taskComplete = document.getElementById('taskCompleteSound').value;
+            soundSettings.goalAchieve = document.getElementById('goalAchieveSound').value;
+            soundSettings.volume = parseInt(document.getElementById('soundVolume').value);
+            Storage.set('soundSettings', soundSettings);
+            document.getElementById('volumeDisplay').textContent = soundSettings.volume + '%';
+        }
+
+        function updateVolume() {
+            saveSoundSettings();
+        }
+
+        function playSound(type) {
+            const soundSettings = Storage.get('soundSettings') || {};
+            const soundName = soundSettings[type] || 'default';
+            
+            if (typeof SoundManager !== 'undefined') {
+                SoundManager.play(soundName, type);
+            } else {
+                const audio = document.getElementById('soundPlayer');
+                const volume = (soundSettings.volume || 50) / 100;
+                audio.volume = volume;
+                
+                if (soundName === 'custom') {
+                    const customSounds = soundSettings.customSounds || {};
+                    const customSound = customSounds[type];
+                    if (customSound) {
+                        audio.src = customSound;
+                    } else {
+                        audio.src = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrT5rJpHAY0j9ryy3IkBSyBzvLYiTcIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAA';
+                    }
+                } else {
+                    audio.src = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrT5rJpHAY0j9ryy3IkBSyBzvLYiTcIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAA';
+                }
+                
+                audio.play().catch(e => console.log('Sound play failed:', e));
+            }
+        }
+
+        function uploadCustomSound(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const soundSettings = Storage.get('soundSettings') || { customSounds: {} };
+                if (!soundSettings.customSounds) soundSettings.customSounds = {};
+                
+                const soundId = 'custom_' + Date.now();
+                soundSettings.customSounds[soundId] = e.target.result;
+                Storage.set('soundSettings', soundSettings);
+                
+                loadCustomSounds();
+                alert('Custom sound uploaded successfully!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadCustomSounds() {
+            const soundSettings = Storage.get('soundSettings') || {};
+            const customSounds = soundSettings.customSounds || {};
+            const container = document.getElementById('customSoundsList');
+            
+            const soundKeys = Object.keys(customSounds);
+            if (soundKeys.length === 0) {
+                container.innerHTML = '<p class="empty-state">No custom sounds uploaded yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = soundKeys.map((key, index) => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--light-blue); border-radius: 12px; margin-bottom: 0.5rem;">
+                    <div>
+                        <strong>Custom Sound ${index + 1}</strong>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-secondary" onclick="testCustomSound('${key}')">🔊 Test</button>
+                        <button class="btn-icon" onclick="deleteCustomSound('${key}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function testCustomSound(key) {
+            const soundSettings = Storage.get('soundSettings') || {};
+            const customSounds = soundSettings.customSounds || {};
+            const volume = (soundSettings.volume || 50) / 100;
+            
+            const audio = document.getElementById('soundPlayer');
+            audio.volume = volume;
+            audio.src = customSounds[key];
+            audio.play().catch(e => console.log('Sound play failed:', e));
+        }
+
+        function deleteCustomSound(key) {
+            if (confirm('Delete this custom sound?')) {
+                const soundSettings = Storage.get('soundSettings') || {};
+                if (soundSettings.customSounds) {
+                    delete soundSettings.customSounds[key];
+                    Storage.set('soundSettings', soundSettings);
+                    loadCustomSounds();
+                }
+            }
+        }
+
+        loadSoundSettings();
+    </script>
+</body>
+</html>
+

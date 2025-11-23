@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Hours - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Study Hours Tracker</h1>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>Start Study Session</h3>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="studySubject" style="width: 100%; padding: 0.75rem; border-radius: 12px; margin-bottom: 1rem;">
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="startStudyBtn" onclick="startStudySession()" style="width: 100%;">▶ Start</button>
+                <div id="studyTimer" style="text-align: center; font-size: 2rem; margin: 1rem 0; color: var(--primary-blue); display: none;">
+                    00:00:00
+                </div>
+                <button class="btn-secondary" id="stopStudyBtn" onclick="stopStudySession()" style="width: 100%; display: none;">⏹ Stop</button>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Today's Study Hours</h3>
+                <div style="font-size: 3rem; font-weight: 700; color: var(--primary-blue); text-align: center; margin: 1rem 0;" id="todayHours">0h</div>
+            </div>
+
+            <div class="dashboard-card graph-card">
+                <h3>Weekly Study Hours</h3>
+                <canvas id="hoursChart" style="width: 100%; height: 200px;"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let studyInterval = null;
+        let studyStartTime = null;
+        let studySubjectId = null;
+        
+        function loadSubjects() {
+            const subjects = Storage.get('subjects') || [];
+            const select = document.getElementById('studySubject');
+            select.innerHTML = '<option value="">Select Subject</option>' + 
+                subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+        
+        function startStudySession() {
+            const subjectId = document.getElementById('studySubject').value;
+            if (!subjectId) {
+                alert('Please select a subject first!');
+                return;
+            }
+            
+            studySubjectId = subjectId;
+            studyStartTime = new Date();
+            document.getElementById('startStudyBtn').style.display = 'none';
+            document.getElementById('stopStudyBtn').style.display = 'block';
+            document.getElementById('studyTimer').style.display = 'block';
+            
+            studyInterval = setInterval(() => {
+                const elapsed = Math.floor((new Date() - studyStartTime) / 1000);
+                const hours = Math.floor(elapsed / 3600);
+                const minutes = Math.floor((elapsed % 3600) / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('studyTimer').textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function stopStudySession() {
+            if (!studyStartTime || !studySubjectId) return;
+            
+            const elapsed = (new Date() - studyStartTime) / (1000 * 60 * 60); // hours
+            const studyHours = Storage.get('studyHours') || {};
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (!studyHours[today]) studyHours[today] = {};
+            if (!studyHours[today][studySubjectId]) studyHours[today][studySubjectId] = 0;
+            studyHours[today][studySubjectId] += elapsed;
+            
+            Storage.set('studyHours', studyHours);
+            
+            if (studyInterval) clearInterval(studyInterval);
+            document.getElementById('startStudyBtn').style.display = 'block';
+            document.getElementById('stopStudyBtn').style.display = 'none';
+            document.getElementById('studyTimer').style.display = 'none';
+            document.getElementById('studyTimer').textContent = '00:00:00';
+            
+            updateTodayHours();
+            alert(`Study session saved! You studied for ${elapsed.toFixed(2)} hours.`);
+        }
+        
+        function updateTodayHours() {
+            const studyHours = Storage.get('studyHours') || {};
+            const today = new Date().toISOString().split('T')[0];
+            const todayHours = studyHours[today] || {};
+            const total = Object.values(todayHours).reduce((sum, h) => sum + h, 0);
+            document.getElementById('todayHours').textContent = total.toFixed(1) + 'h';
+        }
+        
+        loadSubjects();
+        updateTodayHours();
+    </script>
+</body>
+</html>
+

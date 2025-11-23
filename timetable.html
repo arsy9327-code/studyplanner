@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Class Timetable</h1>
+            <button class="btn-primary" onclick="openTimetableModal()">+ Add Class</button>
+        </header>
+
+        <div class="calendar-container">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Time</th>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Monday</th>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Tuesday</th>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Wednesday</th>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Thursday</th>
+                        <th style="padding: 1rem; border: 1px solid var(--border-color);">Friday</th>
+                    </tr>
+                </thead>
+                <tbody id="timetableBody">
+                    <!-- Timetable will be generated here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div class="modal" id="timetableModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Class</h2>
+                <button class="close-modal" onclick="closeTimetableModal()">&times;</button>
+            </div>
+            <form id="timetableForm" onsubmit="saveTimetableItem(event)">
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="timetableSubject" required>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Day</label>
+                    <select id="timetableDay" required>
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="timetableTime" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeTimetableModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const timeSlots = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+        
+        function loadTimetable() {
+            const timetable = Storage.get('timetable') || [];
+            const subjects = Storage.get('subjects') || [];
+            const tbody = document.getElementById('timetableBody');
+            
+            let html = '';
+            timeSlots.forEach(time => {
+                html += '<tr>';
+                html += `<td style="padding: 1rem; border: 1px solid var(--border-color); font-weight: 600;">${time}</td>`;
+                ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].forEach(day => {
+                    const item = timetable.find(t => t.day === day && t.time === time);
+                    if (item) {
+                        const subject = subjects.find(s => s.id === item.subjectId);
+                        html += `<td style="padding: 1rem; border: 1px solid var(--border-color); background: ${subject ? subject.color : '#ccc'}; color: white; border-radius: 8px;">${subject ? subject.name : 'Unknown'}</td>`;
+                    } else {
+                        html += '<td style="padding: 1rem; border: 1px solid var(--border-color);"></td>';
+                    }
+                });
+                html += '</tr>';
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        function openTimetableModal() {
+            const subjects = Storage.get('subjects') || [];
+            const select = document.getElementById('timetableSubject');
+            select.innerHTML = '<option value="">Select Subject</option>' + 
+                subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('timetableModal').classList.add('active');
+        }
+        
+        function closeTimetableModal() {
+            document.getElementById('timetableModal').classList.remove('active');
+            document.getElementById('timetableForm').reset();
+        }
+        
+        function saveTimetableItem(e) {
+            e.preventDefault();
+            const timetable = Storage.get('timetable') || [];
+            const subjectId = document.getElementById('timetableSubject').value;
+            const day = document.getElementById('timetableDay').value;
+            const time = document.getElementById('timetableTime').value;
+            
+            timetable.push({ id: Date.now().toString(), subjectId, day, time });
+            Storage.set('timetable', timetable);
+            closeTimetableModal();
+            loadTimetable();
+        }
+        
+        loadTimetable();
+    </script>
+</body>
+</html>
+

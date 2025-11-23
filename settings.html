@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Settings</h1>
+        </header>
+
+        <div class="settings-container">
+            <div class="settings-section">
+                <h2>Notifications</h2>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Enable Notifications</strong>
+                        <span>Get reminders for tasks and deadlines</span>
+                    </div>
+                    <div class="toggle-switch" id="notificationsToggle"></div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>Appearance</h2>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Font Size</strong>
+                        <span>Adjust text size</span>
+                    </div>
+                    <select id="fontSize" style="padding: 0.5rem; border-radius: 8px;">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>Data Management</h2>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <strong>Reset All Data</strong>
+                        <span>Permanently delete all your data</span>
+                    </div>
+                    <button class="btn-secondary" onclick="resetAllData()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const settings = Storage.get('settings') || {};
+        
+        if (settings.notifications !== undefined) {
+            const toggle = document.getElementById('notificationsToggle');
+            if (settings.notifications) toggle.classList.add('active');
+            toggle.addEventListener('click', () => {
+                toggle.classList.toggle('active');
+                settings.notifications = toggle.classList.contains('active');
+                Storage.set('settings', settings);
+            });
+        }
+        
+        function resetAllData() {
+            if (confirm('Are you sure? This will delete ALL your data permanently!')) {
+                localStorage.clear();
+                initData();
+                alert('All data has been reset!');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
+

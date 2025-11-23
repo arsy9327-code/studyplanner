@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>AI Study Assistant</h1>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>Ask AI Assistant</h3>
+                <textarea id="aiInput" rows="5" placeholder="Ask me anything about your studies..." style="width: 100%; padding: 1rem; border-radius: 12px; margin-bottom: 1rem;"></textarea>
+                <button class="btn-primary" onclick="askAI()" style="width: 100%;">Ask</button>
+            </div>
+
+            <div class="dashboard-card" style="grid-column: span 2;">
+                <h3>AI Response</h3>
+                <div id="aiResponse" style="padding: 1rem; background: var(--light-blue); border-radius: 12px; min-height: 200px;">
+                    Ask me anything about your studies, and I'll help you!
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Quick Actions</h3>
+                <button class="btn-secondary" onclick="generateStudyTips()" style="width: 100%; margin-bottom: 0.5rem;">📚 Study Tips</button>
+                <button class="btn-secondary" onclick="suggestTasks()" style="width: 100%; margin-bottom: 0.5rem;">✓ Task Suggestions</button>
+                <button class="btn-secondary" onclick="generateSummary()" style="width: 100%;">📝 Summarize Notes</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function askAI() {
+            const input = document.getElementById('aiInput').value.trim();
+            if (!input) {
+                alert('Please enter a question!');
+                return;
+            }
+            
+            document.getElementById('aiResponse').innerHTML = '<div class="pulse">Thinking...</div>';
+            
+            setTimeout(() => {
+                const response = generateAIResponse(input);
+                document.getElementById('aiResponse').innerHTML = response;
+            }, 1000);
+        }
+        
+        function generateAIResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            if (lowerQuery.includes('tip') || lowerQuery.includes('advice')) {
+                return generateStudyTips();
+            } else if (lowerQuery.includes('task') || lowerQuery.includes('todo')) {
+                return suggestTasks();
+            } else if (lowerQuery.includes('summar') || lowerQuery.includes('summary')) {
+                return generateSummary();
+            } else {
+                return `<p><strong>AI Assistant:</strong> Based on your question "${query}", here's my response:</p>
+                <p>I understand you're asking about your studies. Here are some helpful suggestions:</p>
+                <ul>
+                    <li>Break down complex topics into smaller chunks</li>
+                    <li>Use active recall techniques</li>
+                    <li>Take regular breaks to maintain focus</li>
+                    <li>Review your notes regularly</li>
+                </ul>
+                <p>Would you like me to help you with something more specific?</p>`;
+            }
+        }
+        
+        function generateStudyTips() {
+            const tips = [
+                'Use the Pomodoro Technique: 25 minutes focused study, 5 minutes break',
+                'Create flashcards for key concepts',
+                'Teach the material to someone else (or explain it out loud)',
+                'Review your notes within 24 hours of learning',
+                'Use spaced repetition for better retention',
+                'Take practice tests to identify weak areas',
+                'Stay hydrated and get enough sleep',
+                'Create a dedicated study space free from distractions'
+            ];
+            
+            const randomTips = tips.sort(() => 0.5 - Math.random()).slice(0, 5);
+            document.getElementById('aiResponse').innerHTML = `
+                <h4>Study Tips for You:</h4>
+                <ul>
+                    ${randomTips.map(tip => `<li>${tip}</li>`).join('')}
+                </ul>
+            `;
+        }
+        
+        function suggestTasks() {
+            const subjects = Storage.get('subjects') || [];
+            const tasks = Storage.get('tasks') || [];
+            const incompleteTasks = tasks.filter(t => !t.completed);
+            
+            let suggestions = '<h4>Task Suggestions:</h4><ul>';
+            
+            if (incompleteTasks.length > 0) {
+                suggestions += '<li>Complete your pending tasks first</li>';
+            }
+            
+            subjects.forEach(subject => {
+                suggestions += `<li>Review ${subject.name} notes</li>`;
+            });
+            
+            suggestions += '<li>Create flashcards for upcoming exams</li>';
+            suggestions += '<li>Plan your study schedule for the week</li>';
+            suggestions += '</ul>';
+            
+            document.getElementById('aiResponse').innerHTML = suggestions;
+        }
+        
+        function generateSummary() {
+            const notes = Storage.get('notes') || [];
+            if (notes.length === 0) {
+                document.getElementById('aiResponse').innerHTML = '<p>You don\'t have any notes yet. Create some notes first!</p>';
+                return;
+            }
+            
+            const latestNote = notes[notes.length - 1];
+            const sentences = latestNote.content.split(/[.!?]+/).filter(s => s.trim().length > 10);
+            const summary = sentences.slice(0, 3).join('. ') + '.';
+            
+            document.getElementById('aiResponse').innerHTML = `
+                <h4>Summary of Latest Note:</h4>
+                <p><strong>Title:</strong> ${latestNote.title || 'Untitled'}</p>
+                <p><strong>Summary:</strong> ${summary}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
+

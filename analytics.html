@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link active"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Analytics</h1>
+        </header>
+
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h3>Weekly Study Hours</h3>
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Most Studied Subject</h3>
+                <div class="subject-stats" id="mostStudiedSubject">
+                    <div class="stat-placeholder">No data available</div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Completed Tasks</h3>
+                <div class="task-stats">
+                    <div class="stat-big-number" id="totalCompletedTasks">0</div>
+                    <div class="stat-comparison">
+                        <span id="tasksComparison">+0%</span> from last week
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Productivity Score</h3>
+                <div class="productivity-score">
+                    <div class="score-circle">
+                        <svg class="score-ring" width="200" height="200">
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3b82f6" />
+                                    <stop offset="100%" stop-color="#00d4ff" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="score-ring-bg" cx="100" cy="100" r="80"></circle>
+                            <circle class="score-ring-progress" cx="100" cy="100" r="80" id="productivityCircle"></circle>
+                        </svg>
+                        <div class="score-text">
+                            <span class="score-value" id="productivityScore">0</span>
+                            <span class="score-label">/ 100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Subject Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="subjectChart"></canvas>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Study Streak</h3>
+                <div class="streak-display">
+                    <div class="streak-number" id="currentStreak">0</div>
+                    <div class="streak-label">Days</div>
+                    <div class="streak-calendar" id="streakCalendar">
+                        <!-- Streak calendar will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

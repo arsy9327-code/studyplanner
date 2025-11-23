@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Profile</h1>
+        </header>
+
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">
+                    <span id="avatarInitial">👤</span>
+                    <img id="avatarImage" style="display: none;" alt="Profile">
+                    <div class="avatar-upload" onclick="document.getElementById('avatarInput').click()">
+                        <span>📷</span>
+                    </div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                </div>
+                <h2 class="profile-name" id="profileName">Student</h2>
+                <p class="profile-bio" id="profileBio">No bio yet</p>
+            </div>
+
+            <div class="profile-form">
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="profileNameInput" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="profileBioInput" rows="4" placeholder="Tell us about yourself..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Study Focus</label>
+                        <input type="text" id="studyFocus" placeholder="e.g., Computer Science, Medicine, etc.">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Profile functionality
+        const profile = Storage.get('profile') || { name: 'Student', bio: '', avatar: '', studyFocus: '' };
+        
+        document.getElementById('profileNameInput').value = profile.name || '';
+        document.getElementById('profileBioInput').value = profile.bio || '';
+        document.getElementById('studyFocus').value = profile.studyFocus || '';
+        document.getElementById('profileName').textContent = profile.name || 'Student';
+        document.getElementById('profileBio').textContent = profile.bio || 'No bio yet';
+        
+        if (profile.avatar) {
+            document.getElementById('avatarImage').src = profile.avatar;
+            document.getElementById('avatarImage').style.display = 'block';
+            document.getElementById('avatarInitial').style.display = 'none';
+        }
+        
+        document.getElementById('avatarInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const base64 = event.target.result;
+                    profile.avatar = base64;
+                    Storage.set('profile', profile);
+                    document.getElementById('avatarImage').src = base64;
+                    document.getElementById('avatarImage').style.display = 'block';
+                    document.getElementById('avatarInitial').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            profile.name = document.getElementById('profileNameInput').value;
+            profile.bio = document.getElementById('profileBioInput').value;
+            profile.studyFocus = document.getElementById('studyFocus').value;
+            Storage.set('profile', profile);
+            document.getElementById('profileName').textContent = profile.name || 'Student';
+            document.getElementById('profileBio').textContent = profile.bio || 'No bio yet';
+            alert('Profile saved!');
+        });
+    </script>
+</body>
+</html>
+

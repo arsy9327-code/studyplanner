@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exams - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Exam Countdown</h1>
+            <button class="btn-primary" onclick="openExamModal()">+ Add Exam</button>
+        </header>
+
+        <div class="subjects-grid" id="examsList">
+            <!-- Exams will be added here -->
+        </div>
+    </main>
+
+    <div class="modal" id="examModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Exam</h2>
+                <button class="close-modal" onclick="closeExamModal()">&times;</button>
+            </div>
+            <form id="examForm" onsubmit="saveExam(event)">
+                <div class="form-group">
+                    <label>Exam Name</label>
+                    <input type="text" id="examName" required placeholder="e.g., Final Exam">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="examSubject" required>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date & Time</label>
+                    <input type="datetime-local" id="examDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="examLocation" placeholder="e.g., Room 101">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeExamModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function loadExams() {
+            const exams = Storage.get('exams') || [];
+            const subjects = Storage.get('subjects') || [];
+            const container = document.getElementById('examsList');
+            
+            if (exams.length === 0) {
+                container.innerHTML = '<p class="empty-state">No exams scheduled. Click "Add Exam" to create one!</p>';
+                return;
+            }
+            
+            container.innerHTML = exams.map(exam => {
+                const subject = subjects.find(s => s.id === exam.subjectId);
+                const examDate = new Date(exam.date);
+                const now = new Date();
+                const daysLeft = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
+                const urgency = daysLeft <= 7 ? 'high' : daysLeft <= 14 ? 'medium' : 'low';
+                
+                return `
+                    <div class="subject-card" style="border-left-color: ${subject ? subject.color : '#ccc'}">
+                        <div class="subject-header">
+                            <div>
+                                <div class="subject-name">${exam.name}</div>
+                                <div style="font-size: 0.9rem; color: var(--text-light);">${subject ? subject.name : 'Unknown Subject'}</div>
+                            </div>
+                            <span class="task-priority priority-${urgency}">${daysLeft} days left</span>
+                        </div>
+                        <div class="subject-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Date</span>
+                                <span class="stat-value">${examDate.toLocaleDateString()}</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Time</span>
+                                <span class="stat-value">${examDate.toLocaleTimeString()}</span>
+                            </div>
+                            ${exam.location ? `<div class="stat-row">
+                                <span class="stat-label">Location</span>
+                                <span class="stat-value">${exam.location}</span>
+                            </div>` : ''}
+                        </div>
+                        <div class="subject-actions">
+                            <button class="btn-icon" onclick="deleteExam('${exam.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function openExamModal() {
+            const subjects = Storage.get('subjects') || [];
+            const select = document.getElementById('examSubject');
+            select.innerHTML = '<option value="">Select Subject</option>' + 
+                subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('examModal').classList.add('active');
+        }
+        
+        function closeExamModal() {
+            document.getElementById('examModal').classList.remove('active');
+            document.getElementById('examForm').reset();
+        }
+        
+        function saveExam(e) {
+            e.preventDefault();
+            const exams = Storage.get('exams') || [];
+            exams.push({
+                id: Date.now().toString(),
+                name: document.getElementById('examName').value,
+                subjectId: document.getElementById('examSubject').value,
+                date: document.getElementById('examDate').value,
+                location: document.getElementById('examLocation').value
+            });
+            Storage.set('exams', exams);
+            closeExamModal();
+            loadExams();
+        }
+        
+        function deleteExam(id) {
+            if (confirm('Are you sure you want to delete this exam?')) {
+                const exams = Storage.get('exams') || [];
+                Storage.set('exams', exams.filter(e => e.id !== id));
+                loadExams();
+            }
+        }
+        
+        loadExams();
+    </script>
+</body>
+</html>
+

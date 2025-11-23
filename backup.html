@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Backup & Restore</h1>
+        </header>
+
+        <div class="settings-container">
+            <div class="settings-section">
+                <h2>Export Data</h2>
+                <p style="color: var(--text-light); margin-bottom: 1rem;">Download all your data as a JSON file</p>
+                <button class="btn-primary" onclick="exportData()">📥 Export Data</button>
+            </div>
+
+            <div class="settings-section">
+                <h2>Import Data</h2>
+                <p style="color: var(--text-light); margin-bottom: 1rem;">Restore data from a previously exported JSON file</p>
+                <input type="file" id="importFile" accept=".json" style="margin-bottom: 1rem; display: block;">
+                <button class="btn-primary" onclick="importData()">📤 Import Data</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function exportData() {
+            const data = {
+                subjects: Storage.get('subjects') || [],
+                tasks: Storage.get('tasks') || [],
+                goals: Storage.get('goals') || [],
+                notes: Storage.get('notes') || [],
+                studyHours: Storage.get('studyHours') || {},
+                profile: Storage.get('profile') || {},
+                settings: Storage.get('settings') || {},
+                flashcards: Storage.get('flashcards') || [],
+                exams: Storage.get('exams') || [],
+                timetable: Storage.get('timetable') || [],
+                files: Storage.get('files') || [],
+                rewards: Storage.get('rewards') || {},
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studyplanner-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('Data exported successfully!');
+        }
+        
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a file first!');
+                return;
+            }
+            
+            if (!confirm('This will replace all your current data. Are you sure?')) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.subjects) Storage.set('subjects', data.subjects);
+                    if (data.tasks) Storage.set('tasks', data.tasks);
+                    if (data.goals) Storage.set('goals', data.goals);
+                    if (data.notes) Storage.set('notes', data.notes);
+                    if (data.studyHours) Storage.set('studyHours', data.studyHours);
+                    if (data.profile) Storage.set('profile', data.profile);
+                    if (data.settings) Storage.set('settings', data.settings);
+                    if (data.flashcards) Storage.set('flashcards', data.flashcards);
+                    if (data.exams) Storage.set('exams', data.exams);
+                    if (data.timetable) Storage.set('timetable', data.timetable);
+                    if (data.files) Storage.set('files', data.files);
+                    if (data.rewards) Storage.set('rewards', data.rewards);
+                    
+                    alert('Data imported successfully!');
+                    window.location.reload();
+                } catch (error) {
+                    alert('Error importing data: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-icon" style="font-size: 4rem; margin-bottom: 1rem;">📚</div>
+                <h1>StudyPlanner Pro</h1>
+                <p>Please login to continue</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <div class="form-actions" style="flex-direction: column; gap: 0.5rem;">
+                    <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+                    <button type="button" class="btn-secondary" onclick="register()" style="width: 100%;">Register New Account</button>
+                </div>
+            </form>
+            <div id="errorMessage" style="color: red; margin-top: 1rem; text-align: center; display: none;"></div>
+            <div style="text-align: center; margin-top: 1rem;">
+                <a href="index.html" style="color: var(--primary-blue); text-decoration: none;">← Back to Welcome</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Initialize data if needed
+        initData();
+        
+        // Check if already logged in
+        if (Storage.get('isLoggedIn')) {
+            window.location.href = 'dashboard.html';
+        }
+        
+        // Create default user if no users exist
+        const users = Storage.get('users') || [];
+        if (users.length === 0) {
+            users.push({
+                id: Date.now().toString(),
+                username: 'student',
+                password: 'password',
+                createdAt: new Date().toISOString()
+            });
+            Storage.set('users', users);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const users = Storage.get('users') || [];
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                Storage.set('currentUser', user);
+                Storage.set('isLoggedIn', true);
+                window.location.href = 'dashboard.html';
+            } else {
+                document.getElementById('errorMessage').textContent = 'Invalid username or password!';
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        }
+
+        function register() {
+            const username = prompt('Enter username:');
+            if (!username) return;
+            
+            const password = prompt('Enter password:');
+            if (!password) return;
+            
+            const users = Storage.get('users') || [];
+            if (users.find(u => u.username === username)) {
+                alert('Username already exists!');
+                return;
+            }
+            
+            users.push({
+                id: Date.now().toString(),
+                username: username,
+                password: password,
+                createdAt: new Date().toISOString()
+            });
+            
+            Storage.set('users', users);
+            alert('Account created! Please login.');
+        }
+    </script>
+</body>
+</html>
+

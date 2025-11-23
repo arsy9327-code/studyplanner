@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes - StudyPlanner Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">📚</div>
+            <h2>StudyPlanner Pro</h2>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="subjects.html" class="nav-link"><span class="nav-icon">📖</span> Subjects</a></li>
+            <li><a href="tasks.html" class="nav-link"><span class="nav-icon">✓</span> Tasks</a></li>
+            <li><a href="goals.html" class="nav-link"><span class="nav-icon">🎯</span> Goals</a></li>
+            <li><a href="calendar.html" class="nav-link"><span class="nav-icon">📅</span> Calendar</a></li>
+            <li><a href="notes.html" class="nav-link active"><span class="nav-icon">📝</span> Notes</a></li>
+            <li><a href="analytics.html" class="nav-link"><span class="nav-icon">📈</span> Analytics</a></li>
+            <li><a href="alarms.html" class="nav-link"><span class="nav-icon">⏰</span> Alarms</a></li>
+            <li><a href="chat.html" class="nav-link"><span class="nav-icon">💬</span> Chat</a></li>
+            <li><a href="sounds.html" class="nav-link"><span class="nav-icon">🔊</span> Sounds</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Notes</h1>
+            <button class="btn-primary" id="newNoteBtn">
+                <span>+</span> New Note
+            </button>
+        </header>
+
+        <div class="notes-container">
+            <div class="notes-sidebar">
+                <div class="notes-list" id="notesList">
+                    <!-- Notes list will be added here -->
+                </div>
+            </div>
+
+            <div class="notes-editor">
+                <div class="editor-toolbar">
+                    <button class="toolbar-btn" data-command="bold" title="Bold">B</button>
+                    <button class="toolbar-btn" data-command="italic" title="Italic">I</button>
+                    <button class="toolbar-btn" data-command="underline" title="Underline">U</button>
+                    <button class="toolbar-btn" data-command="insertUnorderedList" title="Bullet List">•</button>
+                    <button class="toolbar-btn" data-command="insertOrderedList" title="Numbered List">1.</button>
+                </div>
+                <input type="text" class="note-title-input" id="noteTitle" placeholder="Note Title">
+                <div class="note-editor" contenteditable="true" id="noteEditor" placeholder="Start writing your note..."></div>
+                <div class="editor-footer">
+                    <span class="save-status" id="saveStatus">Saved</span>
+                    <button class="btn-secondary" id="deleteNoteBtn">Delete Note</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
